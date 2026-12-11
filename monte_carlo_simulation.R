@@ -38,7 +38,7 @@ run_ria_study <- function(repetitions = 200L, n = 1500L) {
   design <- data.frame(
     scenario = c("Liu original", "Reinforcement", "Partial cancellation"),
     binary_pair = c(FALSE, TRUE, TRUE),
-    h0 = c(0, -0.625, 3.125),
+    h0 = c(0, 0, 2),
     h1 = c(0, 5, 5)
   )
   # Exact gaps for the binary alternatives; both gaps are zero in the additive Liu model.
@@ -46,7 +46,7 @@ run_ria_study <- function(repetitions = 200L, n = 1500L) {
   design$b <- 0.02 * design$h1 - 0.08 * design$h0     # NDE - NDE^R
 
   jobs <- expand.grid(s = seq_len(nrow(design)), r = seq_len(repetitions))
-  previous_plan <- future::plan(future::multisession, workers = 6L)
+  previous_plan <- future::plan(future::multisession, workers = parallelly::availableCores()-2)
   on.exit(future::plan(previous_plan), add = TRUE)
 
   fit_repetition <- function(s, r) {
